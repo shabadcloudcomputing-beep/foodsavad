@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SwiftBite — Food Delivery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --orange-500:#FF7A00;
+      --orange-600:#FF6A00;
+      --orange-400:#FFA34D;
+      --amber-300:#FFC27A;
+      --white:#ffffff;
+      --text:#0f172a;
+      --muted:#475569;
+      --bg-grad: linear-gradient(120deg, rgba(255,122,0,0.14) 0%, rgba(255,255,255,1) 50%, rgba(255,122,0,0.12) 100%);
+      --card-grad: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.65) 100%);
+      --glass: blur(12px) saturate(120%);
+      --radius-2xl: 24px;
+      --shadow-soft: 0 10px 30px rgba(255,122,0,0.20), 0 2px 8px rgba(15,23,42,0.05);
+      --shadow-card: 0 10px 35px rgba(15,23,42,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:var(--bg-grad);
+      background-attachment: fixed;
+      line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+    }
+    /* Subtle animated gradient light */
+    .gradient-wash{
+      position: fixed; inset: -25vmax; z-index:-1;
+      background: radial-gradient(60vmax 60vmax at 20% 10%, rgba(255,122,0,0.20), transparent 60%),
+                  radial-gradient(50vmax 50vmax at 80% 20%, rgba(255,225,200,0.45), transparent 60%),
+                  radial-gradient(70vmax 70vmax at 50% 80%, rgba(255,122,0,0.18), transparent 60%);
+      filter: blur(30px);
+      animation: drift 26s ease-in-out infinite alternate;
+    }
+    @keyframes drift{
+      0%{ transform: translate3d(0,0,0) rotate(0deg) }
+      100%{ transform: translate3d(2rem,-1rem,0) rotate(5deg) }
+    }
+
+    /* Navbar */
+    .nav{
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: var(--glass);
+      background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.55));
+      border-bottom: 1px solid rgba(255,122,0,0.15);
+    }
+    .container{ width:min(1100px, 92%); margin-inline:auto; }
+    .nav-inner{ display:flex; align-items:center; justify-content:space-between; padding:14px 0; }
+    .brand{ display:flex; align-items:center; gap:.75rem; text-decoration:none; }
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: linear-gradient(135deg, var(--orange-500), var(--amber-300));
+      box-shadow: var(--shadow-soft);
+      display:grid; place-items:center; color:white; font-weight:900; font-family: Manrope, Inter;
+    }
+    .brand span{ font-weight:800; font-family: Manrope, Inter; letter-spacing:.2px; color:var(--text); font-size:1.125rem; }
+
+    .nav-cta{ display:flex; align-items:center; gap:.6rem; }
+    .btn{ appearance:none; border:none; cursor:pointer; padding:.8rem 1.05rem; border-radius:999px; font-weight:700; letter-spacing:.2px; }
+    .btn-outline{ background:transparent; border:1.5px solid rgba(15,23,42,0.12); }
+    .btn-primary{ color:#fff; background: linear-gradient(135deg, var(--orange-600), var(--orange-400)); box-shadow: var(--shadow-soft); }
+    .btn-primary:hover{ filter: brightness(1.05); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero{ position:relative; padding: 64px 0 38px; }
+    .hero-grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap: 42px; align-items:center; }
+    @media (max-width: 900px){ .hero-grid{ grid-template-columns:1fr; gap:30px; } }
+
+    .headline{
+      font-size: clamp(2rem, 3vw + 1rem, 3.5rem);
+      font-weight: 900;
+      line-height:1.05;
+      margin:0 0 14px;
+      letter-spacing:-.5px;
+    }
+    .headline .gradient-text{
+      background: linear-gradient(92deg, var(--orange-600), #ffb26b 70%, #ffffff);
+      -webkit-background-clip: text; background-clip:text; color: transparent;
+      text-shadow: 0 8px 35px rgba(255,122,0,0.18);
+    }
+    .subhead{ color:var(--muted); font-size:1.05rem; margin: 0 0 20px; }
+
+    /* Search */
+    .search{
+      display:flex; align-items:center; gap:.6rem; padding:10px;
+      border-radius: 18px; background: var(--card-grad);
+      backdrop-filter: var(--glass);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255,122,0,0.15);
+    }
+    .search input{ flex:1; border:none; background:transparent; outline:none; padding:.9rem 1rem; font-size:1rem; }
+
+    /* Motion blur utility (on enter + hover) */
+    .reveal{ opacity:0; transform: translateY(16px); filter: blur(10px); }
+    .reveal.show{ opacity:1; transform: translateY(0); filter: blur(0); transition: opacity .7s ease, transform .7s ease, filter .6s ease; }
+    .motion-blur-hover{ transition: transform .25s ease, filter .25s ease; }
+    .motion-blur-hover:hover{ transform: translateY(-4px); filter: drop-shadow(0 12px 25px rgba(255,122,0,0.18)) saturate(1.05); }
+
+    /* Categories */
+    .pill-row{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top: 10px; }
+    .pill{ padding:.55rem .9rem; border-radius:999px; font-weight:600; font-size:.92rem;
+           background:linear-gradient(135deg,#fff,rgba(255,255,255,0.85)); border:1px solid rgba(255,122,0,0.18); backdrop-filter: var(--glass); }
+
+    /* Cards */
+    .section{ padding: 28px 0 64px; }
+    .section h2{ font-size: clamp(1.3rem, 1.2vw + .9rem, 2rem); margin:0 0 18px; }
+    .grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 620px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{ position:relative; border-radius: var(--radius-2xl); overflow:hidden; background: var(--card-grad); backdrop-filter: var(--glass); border:1px solid rgba(255,122,0,0.18); box-shadow: var(--shadow-card); }
+    .card-media{ aspect-ratio: 16/11; width:100%; background: linear-gradient(135deg, rgba(255,122,0,0.35), rgba(255,255,255,0.65)); display:grid; place-items:center; }
+    .card-media img{ width:100%; height:100%; object-fit:cover; display:block; filter: saturate(1.05); }
+    .badge{ position:absolute; top:12px; left:12px; padding:.45rem .6rem; border-radius:999px; font-size:.8rem; font-weight:800; background: linear-gradient(135deg, var(--orange-600), var(--orange-400)); color:white; box-shadow: var(--shadow-soft) }
+    .card-body{ padding:14px; }
+    .card-title{ margin:0 0 6px; font-weight:800; letter-spacing:.2px; }
+    .meta{ display:flex; align-items:center; gap:.6rem; color:var(--muted); font-size:.92rem; }
+
+    .price-chip{ margin-left:auto; padding:.3rem .55rem; border-radius:999px; background:#fff; border:1px solid rgba(255,122,0,0.2); font-weight:700; color:var(--orange-600) }
+
+    .add{ position:absolute; right:12px; bottom:12px; padding:.6rem .8rem; border-radius:14px; background: linear-gradient(135deg, var(--orange-600), var(--orange-400)); color:white; font-weight:800; border:none; box-shadow: var(--shadow-soft); cursor:pointer; }
+    .add:active{ transform:translateY(1px) }
+
+    /* CTA band */
+    .cta{ margin-top: 8px; padding: 26px; border-radius: 22px; background: linear-gradient(135deg, rgba(255,122,0,0.16), rgba(255,255,255,0.95)); border:1px solid rgba(255,122,0,0.18); display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+    .cta h3{ margin:0; font-size:1.3rem; }
+    .cta .actions{ margin-left:auto; display:flex; gap:10px; }
+    @media (max-width:680px){ .cta{ flex-direction:column; align-items:flex-start } .cta .actions{ margin-left:0 } }
+
+    /* Footer */
+    footer{ padding: 50px 0; color:#0b1220; }
+    .cols{ display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 24px; }
+    @media (max-width: 900px){ .cols{ grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px){ .cols{ grid-template-columns: 1fr; } }
+    .col h4{ margin:0 0 10px; }
+    .muted{ color:var(--muted) }
+
+    /* Fancy underline links */
+    a.link{ position:relative; color:var(--text); text-decoration:none; }
+    a.link::after{ content:""; position:absolute; left:0; bottom:-2px; width:100%; height:2px; background: linear-gradient(90deg, var(--orange-600), var(--orange-400)); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+    a.link:hover::after{ transform: scaleX(1) }
+
+    /* Toast */
+    .toast{ position: fixed; left:50%; transform:translateX(-50%); bottom:24px; background:#111827; color:#fff; padding:12px 16px; border-radius: 14px; opacity:0; pointer-events:none; transition: opacity .35s ease, transform .35s ease; box-shadow: 0 10px 30px rgba(0,0,0,.25)}
+    .toast.show{ opacity:1; transform: translate(-50%, -6px) }
+  </style>
+</head>
+<body>
+  <div class="gradient-wash" aria-hidden="true"></div>
+
+  <!-- NAVBAR -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <div aria-hidden="true" class="logo motion-blur-hover">SB</div>
+        <span>SwiftBite</span>
+      </a>
+      <nav class="nav-cta">
+        <button class="btn btn-outline">Sign in</button>
+        <button class="btn btn-primary">Get the App</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <h1 class="headline reveal"><span class="gradient-text">Food delivery</span> that keeps up with your cravings.</h1>
+        <p class="subhead reveal" style="transition-delay:.05s">Order from the best restaurants near you. Fresh, fast, and tracked in real‑time.</p>
+        <div class="search reveal" style="transition-delay:.1s">
+          <input type="text" placeholder="Enter your address or pincode" aria-label="Search by address" />
+          <button class="btn btn-primary">Find food</button>
+        </div>
+        <div class="pill-row reveal" style="transition-delay:.15s">
+          <span class="pill">🍕 Pizza</span>
+          <span class="pill">🍔 Burgers</span>
+          <span class="pill">🥗 Healthy</span>
+          <span class="pill">🥟 Indian</span>
+          <span class="pill">🍣 Sushi</span>
+          <span class="pill">🍰 Desserts</span>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:.15s">
+        <div class="card motion-blur-hover" aria-label="Delivery preview" role="img">
+          <div class="card-media" style="position:relative">
+            <img alt="Assorted gourmet food in orange/white palette" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1600&auto=format&fit=crop"/>
+            <span class="badge">30–35 min</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Hand‑picked for you</h3>
+            <div class="meta">
+              ⭐ 4.7 · Free delivery <span class="price-chip">Up to 50% off</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section">
+    <div class="container">
+      <h2 class="reveal">Featured near you</h2>
+      <div class="grid">
+        <!-- Card 1 -->
+        <article class="card motion-blur-hover reveal">
+          <div class="card-media"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1600&auto=format&fit=crop" alt="Sushi platter"></div>
+          <span class="badge">New</span>
+          <div class="card-body">
+            <h3 class="card-title">Umami Sushi Bar</h3>
+            <div class="meta">Sushi · 25–30 min <span class="price-chip">$$</span></div>
+            <button class="add" data-item="Umami Sushi Bar">Add</button>
+          </div>
+        </article>
+        <!-- Card 2 -->
+        <article class="card motion-blur-hover reveal" style="transition-delay:.05s">
+          <div class="card-media"><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1600&auto=format&fit=crop" alt="Burger"></div>
+          <span class="badge">-20%</span>
+          <div class="card-body">
+            <h3 class="card-title">Stacked Burger Co.</h3>
+            <div class="meta">Burgers · 20–25 min <span class="price-chip">$</span></div>
+            <button class="add" data-item="Stacked Burger Co.">Add</button>
+          </div>
+        </article>
+        <!-- Card 3 -->
+        <article class="card motion-blur-hover reveal" style="transition-delay:.1s">
+          <div class="card-media"><img src="https://images.unsplash.com/photo-1550547660-8b1a0c1f9f9b?q=80&w=1600&auto=format&fit=crop" alt="Pasta"></div>
+          <span class="badge">Top rated</span>
+          <div class="card-body">
+            <h3 class="card-title">Nonna's Pasta</h3>
+            <div class="meta">Italian · 30–35 min <span class="price-chip">$$$</span></div>
+            <button class="add" data-item="Nonna's Pasta">Add</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="cta reveal" style="margin-top:26px">
+        <h3><span class="gradient-text">Save 50% on your first order.</span> Use code <strong>SWIFT50</strong> at checkout.</h3>
+        <div class="actions">
+          <button class="btn btn-outline">Browse restaurants</button>
+          <button class="btn btn-primary">Create account</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section">
+    <div class="container">
+      <h2 class="reveal">How it works</h2>
+      <div class="grid">
+        <div class="card reveal motion-blur-hover">
+          <div class="card-body">
+            <h3 class="card-title">1. Tell us where you are</h3>
+            <p class="muted">Enter your address and we’ll show restaurants that deliver to you.</p>
+          </div>
+        </div>
+        <div class="card reveal motion-blur-hover" style="transition-delay:.05s">
+          <div class="card-body">
+            <h3 class="card-title">2. Pick your favorites</h3>
+            <p class="muted">Filter by cuisine, price, rating, and dietary preferences.</p>
+          </div>
+        </div>
+        <div class="card reveal motion-blur-hover" style="transition-delay:.1s">
+          <div class="card-body">
+            <h3 class="card-title">3. Track every step</h3>
+            <p class="muted">Real‑time order tracking with live ETA and status updates.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container cols">
+      <div>
+        <div class="brand" style="margin-bottom:8px">
+          <div class="logo">SB</div>
+          <span>SwiftBite</span>
+        </div>
+        <p class="muted">Delivering happiness with an orange‑white gradient flair. © <span id="year"></span></p>
+      </div>
+      <div class="col">
+        <h4>Company</h4>
+        <a class="link" href="#">About</a><br>
+        <a class="link" href="#">Careers</a>
+      </div>
+      <div class="col">
+        <h4>Support</h4>
+        <a class="link" href="#">Help Center</a><br>
+        <a class="link" href="#">Contact</a>
+      </div>
+      <div class="col">
+        <h4>Legal</h4>
+        <a class="link" href="#">Terms</a><br>
+        <a class="link" href="#">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Added to cart</div>
+
+  <script>
+    // IntersectionObserver to reveal on scroll (creates motion blur on appear)
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('show');
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold:.12});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+    // Add to cart demo + toast
+    const toast = document.getElementById('toast');
+    const showToast = (msg)=>{
+      toast.textContent = msg; toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 1600);
+    }
+    document.querySelectorAll('.add').forEach(btn=>{
+      btn.addEventListener('click', ()=> showToast(`Added ${btn.dataset.item} to cart`));
+    });
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
